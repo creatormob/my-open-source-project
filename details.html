@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Book Details — BookVerse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <nav class="navbar">
+    <a href="index.html" class="brand"><span class="mark">B</span>BookVerse</a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="books.html">Books</a>
+      <a href="cart.html">Cart</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <div class="nav-actions">
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode"><span class="knob"></span></button>
+      <a href="cart.html" class="cart-link" aria-label="Cart">🛒<span class="cart-badge">0</span></a>
+      <button id="navToggle" aria-label="Toggle menu">☰</button>
+    </div>
+  </nav>
+  <div id="mobileMenu">
+    <a href="index.html">Home</a>
+    <a href="books.html">Books</a>
+    <a href="cart.html">Cart</a>
+    <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
+  </div>
+</header>
+
+<main class="container-section">
+  <div class="wrap" id="detailsWrap">
+    <!-- populated by script -->
+  </div>
+
+  <div class="wrap mt-40" id="relatedWrap" style="display:none;">
+    <div class="section-head"><h2>You might also like</h2></div>
+    <div class="related-grid" id="relatedGrid"></div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-bottom">© 2026 BookVerse. Built as a UI/UX demo project.</div>
+  </div>
+</footer>
+
+<div class="add-toast" id="addToast">Added to cart</div>
+
+<script src="js/script.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+  const params = new URLSearchParams(window.location.search);
+  const id = parseInt(params.get("id"), 10);
+  const book = BOOKS.find(b => b.id === id) || BOOKS[0];
+
+  document.title = book.title + " — BookVerse";
+
+  document.getElementById("detailsWrap").innerHTML = `
+    <div class="breadcrumb"><a href="index.html">Home</a> / <a href="books.html">Books</a> / ${book.title}</div>
+    <div class="details-grid">
+      <div class="details-cover" style="${coverStyle(book)}">${book.title}</div>
+      <div>
+        <span class="category-tag">${book.category}</span>
+        <h1 class="details-title">${book.title}</h1>
+        <div class="details-author">by ${book.author}</div>
+        <div class="details-rating">
+          <span class="stars">${starString(book.rating)}</span>
+          <span class="count">${book.rating} out of 5 · ${book.reviews} reviews</span>
+        </div>
+        <div class="details-price">$${book.price.toFixed(2)}</div>
+        <p class="details-desc">${book.description}</p>
+
+        <div class="qty-row">
+          <div class="qty-selector">
+            <button id="qtyMinus" aria-label="Decrease quantity">−</button>
+            <input type="text" id="qtyInput" value="1" readonly>
+            <button id="qtyPlus" aria-label="Increase quantity">+</button>
+          </div>
+          <span style="font-size:13.5px; color:var(--ink-dim);">In stock — ships in 1–2 days</span>
+        </div>
+
+        <div class="details-actions">
+          <button class="btn btn-primary" id="addToCartBtn">Add to Cart — $<span id="lineTotal">${book.price.toFixed(2)}</span></button>
+          <a href="cart.html" class="btn btn-outline">Go to Cart</a>
+        </div>
+
+        <div class="detail-meta">
+          <div><b>Format</b>Paperback</div>
+          <div><b>Category</b>${book.category}</div>
+          <div><b>Shipping</b>Free over $30</div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  let qty = 1;
+  const qtyInput = document.getElementById("qtyInput");
+  const lineTotal = document.getElementById("lineTotal");
+  function refreshQty(){
+    qtyInput.value = qty;
+    lineTotal.textContent = (book.price * qty).toFixed(2);
+  }
+  document.getElementById("qtyMinus").addEventListener("click", () => {
+    qty = Math.max(1, qty - 1);
+    refreshQty();
+  });
+  document.getElementById("qtyPlus").addEventListener("click", () => {
+    qty = Math.min(20, qty + 1);
+    refreshQty();
+  });
+  document.getElementById("addToCartBtn").addEventListener("click", () => {
+    addToCart(book.id, qty);
+    const toast = document.getElementById("addToast");
+    toast.textContent = `Added ${qty} × ${book.title} to cart`;
+    toast.classList.add("show");
+    setTimeout(() => toast.classList.remove("show"), 2200);
+  });
+
+  // related books: same category, excluding current
+  const related = BOOKS.filter(b => b.category === book.category && b.id !== book.id).slice(0,4);
+  const fallback = BOOKS.filter(b => b.id !== book.id).slice(0,4);
+  const toShow = related.length ? related : fallback;
+  if(toShow.length){
+    document.getElementById("relatedWrap").style.display = "block";
+    document.getElementById("relatedGrid").innerHTML = toShow.map(bookCardHTML).join("");
+  }
+});
+</script>
+</body>
+</html>

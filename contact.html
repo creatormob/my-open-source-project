@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact Us — BookVerse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <nav class="navbar">
+    <a href="index.html" class="brand"><span class="mark">B</span>BookVerse</a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="books.html">Books</a>
+      <a href="cart.html">Cart</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <div class="nav-actions">
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode"><span class="knob"></span></button>
+      <a href="cart.html" class="cart-link" aria-label="Cart">🛒<span class="cart-badge">0</span></a>
+      <button id="navToggle" aria-label="Toggle menu">☰</button>
+    </div>
+  </nav>
+  <div id="mobileMenu">
+    <a href="index.html">Home</a>
+    <a href="books.html">Books</a>
+    <a href="cart.html">Cart</a>
+    <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
+  </div>
+</header>
+
+<div class="page-hero">
+  <h1>Contact Us</h1>
+  <p>Questions about an order, a book, or a partnership? We'd love to hear from you.</p>
+</div>
+
+<main class="container-section">
+  <div class="wrap contact-grid">
+    <div>
+      <div class="contact-info-card">
+        <div class="contact-row">
+          <div class="icon">✉</div>
+          <div><b>Email</b><span>support@bookverse.example</span></div>
+        </div>
+        <div class="contact-row">
+          <div class="icon">☎</div>
+          <div><b>Phone</b><span>+91 98765 43210</span></div>
+        </div>
+        <div class="contact-row">
+          <div class="icon">📍</div>
+          <div><b>Address</b><span>12 Reader's Lane, Chennai, Tamil Nadu, India</span></div>
+        </div>
+        <div class="map-box">Map preview</div>
+      </div>
+    </div>
+
+    <div>
+      <form id="contactForm" novalidate>
+        <div class="form-group" id="nameGroup">
+          <label for="nameInput">Full name</label>
+          <input type="text" id="nameInput" placeholder="Your name">
+          <div class="form-error">Please enter your name.</div>
+        </div>
+        <div class="form-group" id="emailGroup">
+          <label for="emailInput">Email address</label>
+          <input type="email" id="emailInput" placeholder="you@domain.com">
+          <div class="form-error">Please enter a valid email address.</div>
+        </div>
+        <div class="form-group" id="subjectGroup">
+          <label for="subjectInput">Subject</label>
+          <input type="text" id="subjectInput" placeholder="What's this about?">
+          <div class="form-error">Please add a subject.</div>
+        </div>
+        <div class="form-group" id="messageGroup">
+          <label for="messageInput">Message</label>
+          <textarea id="messageInput" rows="5" placeholder="Tell us more..."></textarea>
+          <div class="form-error">Please write a short message.</div>
+        </div>
+        <button type="submit" class="btn btn-primary">Send Message</button>
+        <div class="form-status" id="formStatus"></div>
+      </form>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-bottom">© 2026 BookVerse. Built as a UI/UX demo project.</div>
+  </div>
+</footer>
+
+<script src="js/script.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+  const form = document.getElementById("contactForm");
+  const fields = [
+    { input: "nameInput", group: "nameGroup", validate: v => v.trim().length > 1 },
+    { input: "emailInput", group: "emailGroup", validate: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) },
+    { input: "subjectInput", group: "subjectGroup", validate: v => v.trim().length > 2 },
+    { input: "messageInput", group: "messageGroup", validate: v => v.trim().length > 9 }
+  ];
+
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    let allValid = true;
+    fields.forEach(f => {
+      const el = document.getElementById(f.input);
+      const group = document.getElementById(f.group);
+      const valid = f.validate(el.value);
+      group.classList.toggle("invalid", !valid);
+      if(!valid) allValid = false;
+    });
+
+    const status = document.getElementById("formStatus");
+    if(allValid){
+      status.textContent = "Message sent! We'll get back to you within one business day.";
+      status.className = "form-status success";
+      form.reset();
+    } else {
+      status.textContent = "";
+      status.className = "form-status";
+    }
+  });
+
+  fields.forEach(f => {
+    document.getElementById(f.input).addEventListener("input", () => {
+      document.getElementById(f.group).classList.remove("invalid");
+    });
+  });
+});
+</script>
+</body>
+</html>

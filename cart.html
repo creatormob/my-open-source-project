@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Cart — BookVerse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <nav class="navbar">
+    <a href="index.html" class="brand"><span class="mark">B</span>BookVerse</a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="books.html">Books</a>
+      <a href="cart.html">Cart</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <div class="nav-actions">
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode"><span class="knob"></span></button>
+      <a href="cart.html" class="cart-link" aria-label="Cart">🛒<span class="cart-badge">0</span></a>
+      <button id="navToggle" aria-label="Toggle menu">☰</button>
+    </div>
+  </nav>
+  <div id="mobileMenu">
+    <a href="index.html">Home</a>
+    <a href="books.html">Books</a>
+    <a href="cart.html">Cart</a>
+    <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
+  </div>
+</header>
+
+<div class="page-hero">
+  <h1>Your Cart</h1>
+  <p>Review your books before checkout</p>
+</div>
+
+<main class="container-section">
+  <div class="wrap" id="cartWrap">
+    <!-- populated by script -->
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-bottom">© 2026 BookVerse. Built as a UI/UX demo project.</div>
+  </div>
+</footer>
+
+<script src="js/script.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+  const wrap = document.getElementById("cartWrap");
+
+  function render(){
+    const items = getCartDetailed();
+
+    if(items.length === 0){
+      wrap.innerHTML = `
+        <div class="empty-cart">
+          <div class="big">🛒</div>
+          <h2>Your cart is empty</h2>
+          <p>Looks like you haven't added any books yet.</p>
+          <a href="books.html" class="btn btn-primary">Browse Books</a>
+        </div>`;
+      return;
+    }
+
+    const subtotal = items.reduce((s,i) => s + i.price * i.qty, 0);
+    const shipping = subtotal >= 30 || subtotal === 0 ? 0 : 4.99;
+    const total = subtotal + shipping;
+
+    wrap.innerHTML = `
+      <div class="cart-layout">
+        <div>
+          <table class="cart-table">
+            <thead>
+              <tr><th>Book</th><th>Price</th><th>Quantity</th><th>Subtotal</th><th></th></tr>
+            </thead>
+            <tbody id="cartBody">
+              ${items.map(i => `
+                <tr data-id="${i.id}">
+                  <td>
+                    <div class="cart-item-info">
+                      <div class="cart-cover" style="${coverStyle(i)}"></div>
+                      <div>
+                        <div class="t">${i.title}</div>
+                        <div class="a">${i.author}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>$${i.price.toFixed(2)}</td>
+                  <td>
+                    <div class="cart-qty">
+                      <button class="qty-dec" data-id="${i.id}" aria-label="Decrease quantity">−</button>
+                      <span>${i.qty}</span>
+                      <button class="qty-inc" data-id="${i.id}" aria-label="Increase quantity">+</button>
+                    </div>
+                  </td>
+                  <td>$${(i.price * i.qty).toFixed(2)}</td>
+                  <td><button class="remove-btn" data-id="${i.id}" aria-label="Remove item">✕</button></td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+          <a href="books.html" class="btn btn-outline" style="margin-top:22px;">← Continue Shopping</a>
+        </div>
+
+        <div class="summary-card">
+          <h3>Order Summary</h3>
+          <div class="summary-row"><span>Subtotal</span><span>$${subtotal.toFixed(2)}</span></div>
+          <div class="summary-row"><span>Shipping</span><span>${shipping === 0 ? "Free" : "$" + shipping.toFixed(2)}</span></div>
+          <div class="summary-row total"><span>Total</span><span>$${total.toFixed(2)}</span></div>
+          <div class="promo-row">
+            <input type="text" id="promoInput" placeholder="Promo code">
+            <button class="btn btn-outline btn-sm" id="promoBtn">Apply</button>
+          </div>
+          <button class="btn btn-primary btn-block" id="checkoutBtn">Checkout</button>
+          <div class="checkout-msg" id="checkoutMsg"></div>
+        </div>
+      </div>
+    `;
+
+    document.querySelectorAll(".qty-inc").forEach(btn => btn.addEventListener("click", () => {
+      const id = parseInt(btn.dataset.id, 10);
+      const item = getCart().find(i => i.id === id);
+      setCartQty(id, item.qty + 1);
+      render();
+    }));
+    document.querySelectorAll(".qty-dec").forEach(btn => btn.addEventListener("click", () => {
+      const id = parseInt(btn.dataset.id, 10);
+      const item = getCart().find(i => i.id === id);
+      if(item.qty <= 1){ removeFromCart(id); }
+      else { setCartQty(id, item.qty - 1); }
+      render();
+    }));
+    document.querySelectorAll(".remove-btn").forEach(btn => btn.addEventListener("click", () => {
+      removeFromCart(parseInt(btn.dataset.id, 10));
+      render();
+    }));
+
+    document.getElementById("promoBtn").addEventListener("click", () => {
+      const code = document.getElementById("promoInput").value.trim().toUpperCase();
+      const msg = document.getElementById("checkoutMsg");
+      if(code === "BOOKVERSE10"){
+        msg.textContent = "Promo applied — 10% off will be reflected at checkout.";
+        msg.className = "checkout-msg success";
+      } else if(code){
+        msg.textContent = "That promo code isn't valid.";
+        msg.className = "checkout-msg error";
+      }
+    });
+
+    document.getElementById("checkoutBtn").addEventListener("click", () => {
+      const msg = document.getElementById("checkoutMsg");
+      msg.textContent = "Order placed! A confirmation email is on its way.";
+      msg.className = "checkout-msg success";
+      saveCart([]);
+      setTimeout(render, 1600);
+    });
+  }
+
+  render();
+});
+</script>
+</body>
+</html>
